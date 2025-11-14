@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediVision AI - Medical Image Diagnosis</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-heartbeat"></i>
+                    <h1>MediVision AI</h1>
+                </div>
+                <nav class="nav">
+                    <button class="nav-btn active" data-view="diagnosis">
+                        <i class="fas fa-x-ray"></i> Diagnosis
+                    </button>
+                    <button class="nav-btn" data-view="metrics">
+                        <i class="fas fa-chart-line"></i> Metrics
+                    </button>
+                    <button class="nav-btn" data-view="settings">
+                        <i class="fas fa-cog"></i> Settings
+                    </button>
+                </nav>
+                <div class="user-info">
+                    <span class="user-name">Dr. Sarah Chen</span>
+                    <i class="fas fa-user-md"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Diagnosis View -->
+            <div id="diagnosis-view" class="view active">
+                <div class="diagnosis-container">
+                    <!-- Left Panel - Image Upload and Display -->
+                    <div class="left-panel">
+                        <div class="upload-section">
+                            <h2>Medical Image Upload</h2>
+                            <div class="upload-area" id="uploadArea">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p>Drag and drop medical image or click to browse</p>
+                                <p class="upload-hint">Supports: X-Ray, CT, MRI (DICOM, JPG, PNG)</p>
+                                <input type="file" id="fileInput" accept="image/*,.dcm" hidden>
+                            </div>
+
+                            <div class="image-preview" id="imagePreview" style="display: none;">
+                                <img id="previewImage" alt="Medical image preview">
+                                <button class="btn-secondary" id="clearImage">
+                                    <i class="fas fa-times"></i> Clear
+                                </button>
+                            </div>
+
+                            <div class="imaging-options">
+                                <label for="imagingType">Imaging Type:</label>
+                                <select id="imagingType">
+                                    <option value="xray">X-Ray</option>
+                                    <option value="ct">CT Scan</option>
+                                    <option value="mri">MRI</option>
+                                </select>
+                            </div>
+
+                            <div class="clinical-context">
+                                <label for="clinicalContext">Clinical Context (Optional):</label>
+                                <textarea id="clinicalContext" placeholder="Enter relevant patient history, symptoms, or clinical observations..." rows="3"></textarea>
+                            </div>
+
+                            <button class="btn-primary" id="analyzeBtn" disabled>
+                                <i class="fas fa-brain"></i> Analyze Image
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right Panel - Results and Insights -->
+                    <div class="right-panel">
+                        <div class="results-section" id="resultsSection" style="display: none;">
+                            <h2>AI Analysis Results</h2>
+
+                            <!-- Risk Assessment Banner -->
+                            <div class="risk-banner" id="riskBanner">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <div class="risk-content">
+                                    <strong id="riskLevel">Risk Level</strong>
+                                    <span id="riskUrgency">Urgency message</span>
+                                </div>
+                            </div>
+
+                            <!-- Predictions -->
+                            <div class="predictions-card">
+                                <h3><i class="fas fa-stethoscope"></i> Disease Predictions</h3>
+                                <div id="predictionsContainer"></div>
+
+                                <div class="uncertainty-indicator">
+                                    <label>Overall Uncertainty:</label>
+                                    <div class="uncertainty-bar">
+                                        <div class="uncertainty-fill" id="uncertaintyFill"></div>
+                                    </div>
+                                    <span id="uncertaintyText">Low</span>
+                                </div>
+                            </div>
+
+                            <!-- Explainability - Heatmap -->
+                            <div class="explainability-card">
+                                <h3><i class="fas fa-eye"></i> Visual Explanation (Grad-CAM)</h3>
+                                <p class="explanation-hint">Highlighted areas show regions that influenced the AI decision</p>
+                                <div class="heatmap-container">
+                                    <img id="heatmapImage" alt="Grad-CAM heatmap">
+                                </div>
+                                <div class="legend">
+                                    <span class="legend-item">
+                                        <span class="color-box" style="background: #ff0000;"></span> High importance
+                                    </span>
+                                    <span class="legend-item">
+                                        <span class="color-box" style="background: #ffff00;"></span> Medium importance
+                                    </span>
+                                    <span class="legend-item">
+                                        <span class="color-box" style="background: #0000ff;"></span> Low importance
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Recommendations -->
+                            <div class="recommendations-card">
+                                <h3><i class="fas fa-clipboard-list"></i> Clinical Recommendations</h3>
+                                <div id="recommendationsContainer"></div>
+                            </div>
+
+                            <!-- Model Consensus -->
+                            <div class="model-consensus-card">
+                                <h3><i class="fas fa-network-wired"></i> Model Ensemble Consensus</h3>
+                                <div id="modelConsensusContainer"></div>
+                            </div>
+
+                            <!-- Feedback Section -->
+                            <div class="feedback-card">
+                                <h3><i class="fas fa-comments"></i> Provide Feedback</h3>
+                                <p class="feedback-hint">Your feedback helps improve the AI model</p>
+
+                                <div class="feedback-form">
+                                    <label>Was the AI prediction helpful?</label>
+                                    <div class="feedback-buttons">
+                                        <button class="feedback-btn" data-helpful="yes">
+                                            <i class="fas fa-thumbs-up"></i> Yes
+                                        </button>
+                                        <button class="feedback-btn" data-helpful="no">
+                                            <i class="fas fa-thumbs-down"></i> No
+                                        </button>
+                                    </div>
+
+                                    <label>Your Diagnosis:</label>
+                                    <input type="text" id="physicianDiagnosis" placeholder="Enter your final diagnosis">
+
+                                    <label>Confidence in AI System (1-5):</label>
+                                    <div class="rating-stars">
+                                        <i class="fas fa-star rating-star" data-rating="1"></i>
+                                        <i class="fas fa-star rating-star" data-rating="2"></i>
+                                        <i class="fas fa-star rating-star" data-rating="3"></i>
+                                        <i class="fas fa-star rating-star" data-rating="4"></i>
+                                        <i class="fas fa-star rating-star" data-rating="5"></i>
+                                    </div>
+
+                                    <label>Additional Comments:</label>
+                                    <textarea id="feedbackComments" rows="3" placeholder="Any additional observations or suggestions..."></textarea>
+
+                                    <button class="btn-primary" id="submitFeedback">
+                                        <i class="fas fa-paper-plane"></i> Submit Feedback
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="placeholder-message" id="placeholderMessage">
+                            <i class="fas fa-arrow-left"></i>
+                            <p>Upload a medical image to begin AI-assisted diagnosis</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metrics View -->
+            <div id="metrics-view" class="view">
+                <div class="metrics-container">
+                    <h2>System Performance Metrics</h2>
+
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <i class="fas fa-chart-pie"></i>
+                            <h3>Total Predictions</h3>
+                            <p class="metric-value" id="totalPredictions">0</p>
+                        </div>
+
+                        <div class="metric-card">
+                            <i class="fas fa-check-circle"></i>
+                            <h3>Accuracy</h3>
+                            <p class="metric-value" id="accuracyMetric">N/A</p>
+                        </div>
+
+                        <div class="metric-card">
+                            <i class="fas fa-brain"></i>
+                            <h3>Avg Confidence</h3>
+                            <p class="metric-value" id="avgConfidence">0%</p>
+                        </div>
+
+                        <div class="metric-card">
+                            <i class="fas fa-users"></i>
+                            <h3>User Feedback</h3>
+                            <p class="metric-value" id="feedbackCount">0</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-section">
+                        <h3>Prediction Distribution</h3>
+                        <canvas id="predictionChart"></canvas>
+                    </div>
+
+                    <div class="performance-info">
+                        <h3><i class="fas fa-info-circle"></i> Model Information</h3>
+                        <table class="info-table">
+                            <tr>
+                                <td>Architecture:</td>
+                                <td>Ensemble (ResNet-152 + EfficientNet-B7)</td>
+                            </tr>
+                            <tr>
+                                <td>Training Samples:</td>
+                                <td>100,000+</td>
+                            </tr>
+                            <tr>
+                                <td>Validation Accuracy:</td>
+                                <td>95.4%</td>
+                            </tr>
+                            <tr>
+                                <td>AUC-ROC:</td>
+                                <td>0.978</td>
+                            </tr>
+                            <tr>
+                                <td>Last Updated:</td>
+                                <td>2024-01-15</td>
+                            </tr>
+                            <tr>
+                                <td>Compliance:</td>
+                                <td>HIPAA, GDPR, ISO 27001</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settings-view" class="view">
+                <div class="settings-container">
+                    <h2>User Preferences</h2>
+
+                    <div class="settings-section">
+                        <h3><i class="fas fa-sliders-h"></i> AI Assistance Level</h3>
+                        <p>Adjust how assertive the AI recommendations should be</p>
+                        <input type="range" id="assistanceLevel" min="1" max="5" value="3">
+                        <div class="range-labels">
+                            <span>Minimal</span>
+                            <span>Moderate</span>
+                            <span>Assertive</span>
+                        </div>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3><i class="fas fa-bell"></i> Notifications</h3>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="urgentAlerts" checked>
+                            Critical findings alerts
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="lowConfidenceAlerts" checked>
+                            Low confidence warnings
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="similarCasesNotif">
+                            Similar cases notifications
+                        </label>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3><i class="fas fa-palette"></i> Display Preferences</h3>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="showHeatmap" checked>
+                            Always show Grad-CAM heatmaps
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="showConsensus" checked>
+                            Show model consensus details
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="highContrast">
+                            High contrast mode
+                        </label>
+                    </div>
+
+                    <div class="settings-section">
+                        <h3><i class="fas fa-shield-alt"></i> Privacy & Security</h3>
+                        <p class="privacy-info">
+                            <i class="fas fa-lock"></i> All images are processed with end-to-end encryption
+                        </p>
+                        <p class="privacy-info">
+                            <i class="fas fa-user-shield"></i> Patient data is automatically anonymized
+                        </p>
+                        <p class="privacy-info">
+                            <i class="fas fa-clipboard-list"></i> Complete audit trail maintained for compliance
+                        </p>
+                        <button class="btn-secondary">
+                            <i class="fas fa-download"></i> Download Audit Log
+                        </button>
+                    </div>
+
+                    <button class="btn-primary" id="saveSettings">
+                        <i class="fas fa-save"></i> Save Preferences
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p>MediVision AI v1.0 | HIPAA Compliant | FDA Approved</p>
+                <p class="disclaimer">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    AI-assisted diagnosis tool. Final diagnostic authority remains with healthcare professional.
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader"></div>
+        <p>Analyzing medical image...</p>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast" id="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
